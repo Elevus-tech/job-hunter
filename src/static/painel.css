@@ -28,7 +28,7 @@
 .fluxo-painel p { color: var(--muted); }
 .fluxo-painel a { color: var(--brand); text-decoration: underline; }
 .fluxo-painel label { display: block; font-weight: 620; margin-bottom: 1rem; }
-.fluxo-painel label input:not([type="checkbox"]), .fluxo-painel textarea {
+.fluxo-painel label input:not([type="checkbox"]):not([type="radio"]), .fluxo-painel textarea {
   display: block;
   width: 100%;
   margin-top: .3rem;
@@ -42,7 +42,7 @@
 }
 .fluxo-painel :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .fluxo-painel .opcao-etapa { display: flex; gap: .65rem; align-items: baseline; }
-.opcao-etapa input { accent-color: var(--brand); }
+.opcao-etapa input { accent-color: var(--brand); flex: none; }
 .experiencia, .opcoes-envio {
   padding: 1rem;
   margin: 0 0 1rem;

@@ -29,6 +29,7 @@
         {% if campo.motivo %}<p class="question-warning">{{ campo.motivo }}</p>{% endif %}
         <div data-leitura>
           {% if campo.valores %}<p class="registered-answer">{{ campo.valores|join(' · ') }}</p>
+          {% elif campo.resposta_salva %}<p class="question-note">Resposta deixada em branco.</p>
           {% elif campo.sugestao %}<p class="registered-answer">{{ campo.sugestao }}</p>
           {% elif not campo.motivo %}<p class="question-note">Sem resposta registrada.</p>{% endif %}
           {% if campo.opcoes %}<p class="question-note">Opções · {{ campo.opcoes|join(' / ') }}</p>{% endif %}

@@ -11,6 +11,8 @@ Painel local para buscar vagas na Catho e no InfoJobs, avaliar a aderência ao p
 
 O painel abre em `http://127.0.0.1:5051`. O pacote traz Python e Chromium. Para autorizar candidaturas pelo painel, marque **Autorizar envios aos portais** na execução. O envio de formulários exige a autorização adicional **Incluir envio de formulários**. Por padrão, a etapa de candidaturas gera prévias e processa até cinco vagas aprovadas.
 
+Na aba **Em revisão**, use **Editar** para ajustar as respostas antes de aprovar a vaga. Ao apagar uma resposta e salvar, o painel registra o campo em branco.
+
 ### Configurar a IA
 
 - **Ollama local.** Em **Configurações → Ollama local**, escolha o modelo e clique em **Preparar modelo**. Use **? Requisitos de hardware por modelo** para comparar as opções. O executável reutiliza o Ollama ativo ou baixa o runtime portátil e o modelo na primeira preparação. Esse passo exige internet e espaço em disco. O Docker usa o Ollama que está rodando no Windows.

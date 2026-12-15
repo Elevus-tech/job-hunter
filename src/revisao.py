@@ -35,8 +35,11 @@ def ler_previa(vaga_id: int, pasta: Path = PREVIEW_DIR) -> list[dict]:
 
     perguntas = []
     for bloco in re.split(r"\n\s*\n", texto.strip()):
-        pergunta, *linhas = bloco.splitlines()
-        if not pergunta or pergunta == "Sugestões de respostas para revisão" or not linhas:
+        linhas_bloco = bloco.splitlines()
+        if len(linhas_bloco) < 2:
+            continue
+        pergunta, *linhas = linhas_bloco
+        if not pergunta or pergunta == "Sugestões de respostas para revisão":
             continue
         campo = {"pergunta": pergunta, "tipo": "texto", "opcoes": [], "sugestao": "", "motivo": "", "preenchido": ""}
         for linha in linhas:

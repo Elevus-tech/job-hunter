@@ -336,8 +336,9 @@ def detalhes(vaga_id):
     salvas = json.loads(vaga["respostas"] or "{}")
     for campo in perguntas:
         chave = campo["chave"]
+        campo["resposta_salva"] = chave in salvas
         campo["valores"] = salvas.get(chave, [])
-        if chave not in salvas and not campo["preenchido"] and campo["sugestao"] and not campo["motivo"]:
+        if not campo["resposta_salva"] and not campo["preenchido"] and campo["sugestao"] and not campo["motivo"]:
             campo["valores"] = campo["sugestao"].split(" | ") if campo["opcoes"] else [campo["sugestao"]]
     return render_template("vaga.html", vaga=vaga, selo=selo_vaga(vaga), motivo=motivo, perguntas=perguntas,
                            assinatura=assinatura_previa(perguntas), link_portal=link_portal,
