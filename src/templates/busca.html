@@ -1,0 +1,38 @@
+<div class="fluxo-grade">
+  <section class="panel fluxo-painel">
+    <h2>Etapas da busca</h2>
+    <form action="{{ url_for('iniciar_busca') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="opcao-etapa"><input type="checkbox" name="etapa" value="coletar" checked> Coletar vagas</label>
+      <label class="opcao-etapa"><input type="checkbox" name="etapa" value="triar"> Triar as vagas coletadas</label>
+      <label class="opcao-etapa"><input type="checkbox" name="etapa" value="aplicar"> Processar candidaturas aprovadas</label>
+      <fieldset class="opcoes-envio">
+        <legend>IA para triagem e formulários</legend>
+        <label class="opcao-etapa"><input type="radio" name="provedor" value="ollama" checked> Ollama (local) · {{ modelo_ollama }}</label>
+        <p><a href="{{ url_for('painel', secao='preferencias') }}#config-ollama">Trocar ou preparar o modelo Ollama</a></p>
+        <label class="opcao-etapa"><input type="radio" name="provedor" value="gemini" {{ 'disabled' if not gemini_conectado }}> Gemini (API do Google){% if gemini_conectado %} · {{ modelo_gemini }}{% endif %}</label>
+        {% if gemini_conectado %}<p>Ao escolher Gemini, os dados do perfil necessários à tarefa e o conteúdo das vagas ou perguntas são enviados à API do Google.</p>
+        {% else %}<p><a href="{{ url_for('painel', secao='preferencias') }}">Conecte o Gemini</a> para usar a API na triagem e nos formulários.</p>{% endif %}
+      </fieldset>
+      <fieldset class="opcoes-envio">
+        <legend>Envio de candidaturas</legend>
+        <label class="opcao-etapa"><input type="checkbox" name="enviar" value="sim"> Autorizar envios aos portais nesta execução</label>
+        <label class="opcao-etapa"><input type="checkbox" name="formularios" value="sim"> Incluir envio de formulários</label>
+        <p>Sem autorização, a etapa de candidatura só verifica o anúncio e registra prévias. O painel processa até cinco vagas aprovadas por execução.</p>
+      </fieldset>
+      <button class="button primary" id="iniciar-busca">Iniciar busca</button>
+    </form>
+  </section>
+  <section class="panel fluxo-painel" id="progresso-busca" data-url="{{ url_for('buscar_progresso') }}">
+    <h2>Progresso</h2>
+    {% for etapa, nome in etapas.items() %}
+    <div class="progresso-etapa" data-etapa="{{ etapa }}">
+      <div><strong>{{ nome }}</strong><span data-percentual>0%</span></div>
+      <progress value="0" max="100" aria-label="{{ nome }}"></progress>
+      <p><span data-situacao>Aguardando seleção</span> <span data-detalhe></span></p>
+    </div>
+    {% endfor %}
+    <p><a href="{{ url_for('painel', secao='preferencias') }}">Editar palavras-chave</a></p>
+    <div class="termos-ativos">{% for palavra in palavras %}<span class="badge neutral">{{ palavra }}</span>{% endfor %}</div>
+  </section>
+</div>

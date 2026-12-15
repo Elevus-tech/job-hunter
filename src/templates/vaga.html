@@ -1,0 +1,62 @@
+<div class="dialog-head">
+  <div><div class="detail-meta"><span>{{ portais.get(vaga.portal, vaga.portal) }}</span><span>·</span><span>Vaga #{{ vaga.id }}</span></div>
+    <h2 id="vaga-titulo">{{ vaga.titulo }}</h2><p>{{ vaga.empresa or 'Empresa não informada' }}</p>
+  </div>
+  <button type="button" class="close-dialog" aria-label="Fechar detalhes" data-fechar>×</button>
+</div>
+{% set pode_decidir = vaga.status in ('revisao_pendente', 'descartada', 'recusada') %}
+<div class="dialog-content">
+  <div class="detail-summary"><span class="badge {{ 'warn' if vaga.status == 'revisao_pendente' else 'danger' if vaga.status in ('recusada', 'descartada') else 'neutral' }}">{{ selo }}</span>{% if vaga.score_aderencia is not none %}<span class="score">Aderência {{ vaga.score_aderencia }} / 10</span>{% endif %}</div>
+  {% if vaga.status == 'recusada' %}<div class="reason"><h3>Motivo da recusa</h3><p>{{ motivo or 'Recusa manual no painel.' }}</p></div>
+  {% elif motivo %}<div class="reason"><h3>Motivo da revisão</h3><p>{{ motivo }}</p></div>{% endif %}
+  {% if vaga.justificativa_llm and vaga.justificativa_llm != motivo %}<div class="reason"><h3>Justificativa da triagem</h3><p>{{ vaga.justificativa_llm }}</p></div>{% endif %}
+  <div class="detail-links">
+    {% if link_portal %}<a class="button secondary-button" href="{{ link_portal }}" target="_blank" rel="noopener noreferrer">Abrir anúncio</a>{% endif %}
+    {% if tem_captura %}<a class="button secondary-button" href="{{ url_for('captura', vaga_id=vaga.id) }}" target="_blank" rel="noopener noreferrer">Ver captura do portal</a>{% endif %}
+  </div>
+
+  {% if perguntas %}
+  <section class="questions" aria-labelledby="form-titulo">
+    <div class="questions-header"><h3 id="form-titulo">Respostas do formulário</h3>{% if pode_decidir and perguntas|selectattr('editavel')|list %}<button type="button" class="button secondary-button" data-editar>Editar</button>{% endif %}</div>
+    <form id="form-respostas" action="{{ url_for('decidir', vaga_id=vaga.id) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="secao" value="revisao" data-secao-campo><input type="hidden" name="acao" value="editar">
+      <input type="hidden" name="assinatura" value="{{ assinatura }}">
+      {% for campo in perguntas %}
+      {% set indice = loop.index0 %}
+      <div class="question">
+        <h4>{{ campo.pergunta }}</h4>
+        {% if campo.preenchido %}<p class="question-note">Preenchido no portal · {{ campo.preenchido }}</p>{% endif %}
+        {% if campo.motivo %}<p class="question-warning">{{ campo.motivo }}</p>{% endif %}
+        <div data-leitura>
+          {% if campo.valores %}<p class="registered-answer">{{ campo.valores|join(' · ') }}</p>
+          {% elif campo.sugestao %}<p class="registered-answer">{{ campo.sugestao }}</p>
+          {% elif not campo.motivo %}<p class="question-note">Sem resposta registrada.</p>{% endif %}
+          {% if campo.opcoes %}<p class="question-note">Opções · {{ campo.opcoes|join(' / ') }}</p>{% endif %}
+        </div>
+        {% if pode_decidir and campo.editavel %}
+        <fieldset data-campo-edicao hidden><legend class="sr-only">{{ campo.pergunta }}</legend>
+          {% if campo.tipo in ('radio', 'checkbox') %}
+            <div class="choices">{% for opcao in campo.opcoes %}<label><input type="{{ campo.tipo }}" name="resposta_{{ indice }}" value="{{ opcao }}" {% if opcao in campo.valores %}checked{% endif %}>{{ opcao }}</label>{% endfor %}{% if campo.tipo == 'radio' %}<label><input type="radio" name="resposta_{{ indice }}" value="" {% if not campo.valores %}checked{% endif %}>Deixar em branco</label>{% endif %}</div>
+          {% elif campo.tipo == 'select' %}
+            <select aria-label="{{ campo.pergunta }}" name="resposta_{{ indice }}"><option value="">Deixar em branco</option>{% for opcao in campo.opcoes %}<option {% if opcao in campo.valores %}selected{% endif %}>{{ opcao }}</option>{% endfor %}</select>
+          {% else %}<textarea name="resposta_{{ indice }}" aria-label="{{ campo.pergunta }}" maxlength="4000" rows="3">{{ campo.valores|first if campo.valores else '' }}</textarea>{% endif %}
+        </fieldset>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <div class="edit-actions" data-campo-edicao hidden><button class="button secondary-button" type="button" data-cancelar>Cancelar edição</button><button class="button primary" type="submit">Salvar respostas</button></div>
+    </form>
+  </section>
+  {% endif %}
+  {% if vaga.descricao %}<details class="job-description"><summary>Descrição do anúncio</summary><p>{{ vaga.descricao }}</p></details>{% endif %}
+</div>
+{% if pode_decidir %}
+<footer class="dialog-footer">
+  <p>Aprovar volta a colocar a vaga na fila.</p>
+  <form action="{{ url_for('decidir', vaga_id=vaga.id) }}" method="post" class="decision-actions">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="secao" value="revisao" data-secao-campo>
+    {% if vaga.status != 'recusada' %}<button class="button outline-danger" type="submit" name="acao" value="recusar">Recusar vaga</button>{% endif %}
+    <button class="button primary" type="submit" name="acao" value="aprovar">Aprovar vaga</button>
+  </form>
+</footer>
+{% endif %}

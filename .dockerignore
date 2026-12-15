@@ -1,0 +1,8 @@
+**
+!requirements.txt
+!src/
+!src/**
+!profile/
+!profile/template_cv.html
+src/**/__pycache__/
+src/**/*.py[cod]

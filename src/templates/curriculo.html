@@ -1,0 +1,41 @@
+{% macro experiencia(item={}) %}
+<fieldset class="experiencia">
+  <legend>Experiência profissional</legend>
+  <div class="campos-curriculo">
+    <label>Empresa <input name="empresa" value="{{ item.empresa|default('') }}"></label>
+    <label>Cargo <input name="cargo" value="{{ item.cargo|default('') }}"></label>
+    <label>Período <input name="periodo" placeholder="Ex.: mar/2023 a jun/2025" value="{{ item.periodo|default('') }}"></label>
+  </div>
+  <label>Atividades e resultados, um por linha <textarea name="destaques" rows="3">{{ item.destaques|default([])|join('\n') }}</textarea></label>
+  <button type="button" class="button secondary-button" data-remover-experiencia>Remover experiência</button>
+</fieldset>
+{% endmacro %}
+<section class="panel fluxo-painel importacao">
+  <h2>Importar currículo em PDF</h2>
+  {% if gemini_conectado %}
+  <form method="post" action="{{ url_for('importar_curriculo') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Arquivo PDF, até 8 MB <input type="file" name="pdf" accept=".pdf,application/pdf" required></label>
+    <label class="opcao-etapa"><input type="checkbox" name="consentimento" value="sim" required> Autorizo o envio deste PDF à API do Google Gemini para extrair os dados.</label>
+    <button class="button secondary-button">Importar para revisão</button>
+  </form>
+  {% else %}<p>Conecte o Gemini em <a href="{{ url_for('painel', secao='preferencias') }}">Configurações</a> para importar um PDF.</p>{% endif %}
+</section>
+<section class="panel fluxo-painel">
+  <h2>Dados do currículo</h2>
+  {% if importado %}<p class="flash" role="status">Revise os dados extraídos antes de salvar o currículo.</p>{% endif %}
+  <form method="post" action="{{ url_for('atualizar_curriculo') }}" id="form-curriculo">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="campos-curriculo">
+      {% for campo, titulo in [('nome','Nome completo'),('localizacao','Cidade e estado'),('email','E-mail'),('telefone','Telefone'),('linkedin','LinkedIn'),('portfolio','Portfólio')] %}
+      <label>{{ titulo }} <input name="{{ campo }}" type="{{ 'email' if campo == 'email' else 'text' }}" value="{{ curriculo|attr(campo) }}" {{ 'required' if campo == 'nome' }}></label>
+      {% endfor %}
+    </div>
+    <label>Formação <textarea name="formacao" rows="3">{{ curriculo.formacao }}</textarea></label>
+    <label>Resumo profissional <textarea name="resumo" rows="4">{{ curriculo.resumo }}</textarea></label>
+    <label>Competências, uma por linha <textarea name="competencias" rows="4">{{ curriculo.competencias|join('\n') }}</textarea></label>
+    <div id="experiencias">{% for item in curriculo.experiencias %}{{ experiencia(item) }}{% endfor %}</div>
+    <template id="modelo-experiencia">{{ experiencia() }}</template>
+    <div class="acoes-curriculo"><button type="button" class="button secondary-button" id="adicionar-experiencia">Adicionar experiência</button><button class="button primary">Salvar currículo</button></div>
+  </form>
+</section>

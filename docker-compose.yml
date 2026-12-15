@@ -1,0 +1,26 @@
+name: job-hunter
+
+services:
+  painel:
+    build: .
+    init: true
+    restart: unless-stopped
+    shm_size: 256m
+    environment:
+      TZ: America/Sao_Paulo
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      HEADLESS: "true"
+      LOGIN_PORTA: "${LOGIN_PORTA:-6080}"
+    ports:
+      - "127.0.0.1:${PAINEL_PORTA:-5050}:5000"
+      - "127.0.0.1:${LOGIN_PORTA:-6080}:6080"
+    volumes:
+      - ./data:/app/data
+      - ./output:/app/output
+      - ./profile:/app/profile
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:5000/saude', timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3

@@ -1,0 +1,19 @@
+# Configuração local e credenciais
+.env
+.env.*
+!.env.example
+
+# Dados locais e artefatos gerados
+/data/
+/output/
+/profile/master_profile.json
+/projeto_contexto.txt
+
+# Ambiente virtual e cache Python
+/venv/
+/.venv/
+__pycache__/
+*.py[cod]
+/build/
+/dist/
+/JobHunter.spec

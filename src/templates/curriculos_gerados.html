@@ -1,0 +1,34 @@
+<section class="panel">
+  <div class="table-head">
+    <form class="filters" action="{{ url_for('painel', secao='curriculos-gerados') }}" method="get">
+      <label class="search"><input type="search" name="q" value="{{ busca }}" maxlength="150" placeholder="Buscar vaga, empresa ou ID" aria-label="Buscar vaga, empresa ou ID"></label>
+      <button class="button secondary-button">Buscar</button>
+    </form>
+  </div>
+  {% if curriculos %}
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Vaga</th><th scope="col">Portal</th><th scope="col">Atualizado em</th><th scope="col" class="align-right">PDF</th></tr></thead>
+    <tbody>{% for item in curriculos %}
+      <tr>
+        <td><strong class="job-title">{{ item.titulo }}</strong><small class="company">{% if item.empresa %}{{ item.empresa }} · {% endif %}#{{ item.vaga_id }}</small></td>
+        <td>{{ portais.get(item.portal, '—') }}</td>
+        <td><time datetime="{{ item.data.isoformat() }}">{{ item.data.strftime('%d/%m/%Y %H:%M') }}</time></td>
+        <td class="align-right">
+          <a class="button secondary-button" href="{{ url_for('visualizar_curriculo', nome=item.arquivo) }}" target="_blank" rel="noopener noreferrer" aria-label="Visualizar PDF de {{ item.titulo }} em nova aba">Visualizar</a>
+          <a class="button secondary-button" href="{{ url_for('visualizar_curriculo', nome=item.arquivo, baixar=1) }}" aria-label="Baixar PDF de {{ item.titulo }}">Baixar</a>
+        </td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <div class="empty"><strong>{{ 'Nenhum currículo corresponde à busca.' if busca else 'Nenhum currículo gerado.' }}</strong>
+    {% if not busca %}<p>Os PDFs aparecem aqui quando a triagem aprova uma vaga e gera o currículo.</p>{% endif %}
+  </div>
+  {% endif %}
+  <footer class="table-footer"><span>{{ total }} {{ 'currículo' if total == 1 else 'currículos' }}</span>
+    {% if paginas > 1 %}<nav aria-label="Paginação de currículos">
+      {% if pagina > 1 %}<a class="button secondary-button" href="{{ url_for('painel', secao='curriculos-gerados', q=busca, p=pagina-1) }}">Anterior</a>{% endif %}
+      {% if pagina < paginas %}<a class="button secondary-button" href="{{ url_for('painel', secao='curriculos-gerados', q=busca, p=pagina+1) }}">Próxima</a>{% endif %}
+    </nav>{% endif %}
+  </footer>
+</section>

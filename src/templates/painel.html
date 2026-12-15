@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{{ titulo }} · Elevus Tech</title>
+  <link rel="icon" href="{{ url_for('static', filename='elevus.webp') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='painel.css') }}">
+  <script src="{{ url_for('static', filename='painel.js') }}" defer></script>
+</head>
+<body>
+  {% macro icone(nome, tamanho=19) %}
+    <svg width="{{ tamanho }}" height="{{ tamanho }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      {% if nome == 'coletadas' %}<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18m-11 0v2h4v-2"/>
+      {% elif nome == 'revisao' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+      {% elif nome == 'recusadas' %}<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>
+      {% elif nome == 'enviadas' %}<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+      {% elif nome == 'conexoes' %}<path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m3 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/>
+      {% elif nome == 'busca' %}<circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 4 4"/>
+      {% else %}<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 4v16"/>{% endif %}
+    </svg>
+  {% endmacro %}
+  <aside class="sidebar" id="sidebar">
+    <a href="{{ url_for('painel') }}" class="brand"><img src="{{ url_for('static', filename='elevus.webp') }}" alt="Elevus Tech" width="132" height="55"></a>
+    <div class="sidebar-body">
+      <p class="nav-group">Candidaturas</p>
+      <nav aria-label="Navegação principal">
+        {% for nome in ('coletadas', 'revisao', 'recusadas', 'curriculos-gerados') %}
+        <a class="nav-item {{ 'active' if secao == nome }}" href="{{ url_for('painel', secao=nome) }}" {% if secao == nome %}aria-current="page"{% endif %}>
+          {{ icone(nome) }}<span>{{ secoes[nome][0] }}</span>{% if nome == 'revisao' %}<small>{{ totais[nome] }}</small>{% endif %}
+        </a>
+        {% endfor %}
+      </nav>
+      <a class="nav-item {{ 'active' if secao == 'busca' }}" href="{{ url_for('painel', secao='busca') }}">{{ icone('busca') }}<span>Busca</span></a>
+      <p class="nav-group secondary">Configuração</p>
+      <nav aria-label="Configuração">
+        <a class="nav-item {{ 'active' if secao == 'conexoes' }}" href="{{ url_for('painel', secao='conexoes') }}" {% if secao == 'conexoes' %}aria-current="page"{% endif %}>{{ icone('conexoes') }}<span>Conexões</span></a>
+        <a class="nav-item {{ 'active' if secao == 'curriculo' }}" href="{{ url_for('painel', secao='curriculo') }}">{{ icone('coletadas') }}<span>Currículo</span></a>
+        <a class="nav-item {{ 'active' if secao == 'preferencias' }}" href="{{ url_for('painel', secao='preferencias') }}">{{ icone('workspace') }}<span>Configurações</span></a>
+      </nav>
+    </div>
+    <div class="workspace"><span class="workspace-icon">{{ icone('workspace', 17) }}</span><div><strong>Job Hunter</strong><small>Ambiente local</small></div></div>
+  </aside>
+
+  <main>
+    <header class="topbar"><button id="menu" type="button" class="menu-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menu">☰</button><span>Job Hunter <span class="crumb">/</span> <strong>{{ titulo }}</strong></span><a class="top-link" href="{{ url_for('painel', secao='conexoes') }}">{{ icone('conexoes', 16) }} Conexões dos portais</a></header>
+    <div class="content">
+      <div class="heading">
+        <h1>{{ 'Central de candidaturas' if secao == 'coletadas' else titulo }}</h1>
+        <p>{{ {'coletadas': 'Acompanhe as vagas encontradas e o andamento das suas candidaturas.', 'revisao': 'Confira pendências, revise as respostas e decida quais vagas voltam à fila.', 'recusadas': 'Veja os motivos da triagem e as vagas que você recusou.', 'conexoes': 'Confira se as sessões salvas permitem acessar cada portal.', 'busca': 'Escolha as etapas e acompanhe o andamento em tempo real.', 'preferencias': 'Defina os termos usados nos portais e conecte o Gemini para importar seu currículo.', 'curriculo': 'Mantenha atualizadas as informações que serão usadas na triagem e nas candidaturas.', 'curriculos-gerados': 'Abra ou baixe os PDFs adaptados para cada vaga.'}[secao] }}</p>
+      </div>
+      {% for tipo, mensagem in get_flashed_messages(with_categories=true) %}<div class="flash {{ 'flash-erro' if tipo == 'erro' }}" role="status">{{ mensagem }}</div>{% endfor %}
+
+      {% if secao == 'busca' %}{% include 'busca.html' %}
+      {% elif secao == 'preferencias' %}{% include 'preferencias.html' %}
+      {% elif secao == 'curriculo' %}{% include 'curriculo.html' %}
+      {% elif secao == 'curriculos-gerados' %}{% include 'curriculos_gerados.html' %}
+      {% elif secao == 'conexoes' %}
+      {% if portal_login %}
+      <section class="panel fluxo-painel" id="login-portal" data-url="{{ url_for('andamento_login', portal=portal_login) }}">
+        <p>Faça o login na página do portal. Depois, volte aqui e clique em <strong>Salvar sessão</strong>.</p>
+        <p>Se o portal oferecer <strong>Entrar com Google</strong>, escolha a conta na janela de login. Para ver as contas do seu navegador pessoal, <a href="{{ links_login[portal_login] }}" target="_blank" rel="noopener noreferrer">abra o portal no seu navegador</a>. A sessão para automação é salva pela janela de login do painel.</p>
+        <p data-login-mensagem role="status" aria-live="polite">Consultando o navegador…</p>
+        <form action="{{ url_for('acao_login', portal=portal_login) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <a class="button primary" data-login-janela target="_blank" rel="noopener noreferrer" hidden>Abrir navegador de login</a>
+          <button class="button primary" name="comando" value="iniciar" data-login-iniciar hidden>Entrar</button>
+          <button class="button secondary-button" name="comando" value="salvar" data-login-salvar hidden>Salvar sessão</button>
+          <button class="button secondary-button" name="comando" value="cancelar" data-login-cancelar hidden>Cancelar</button>
+          <a class="button secondary-button" href="{{ url_for('painel', secao='conexoes') }}">Voltar a Conexões</a>
+        </form>
+      </section>
+      {% else %}
+      <div class="connections">
+        {% for portal, nome in portais.items() %}
+        <article class="connection panel">
+          <div class="connection-head"><span class="portal-mark {{ portal }}">{{ 'C' if portal == 'catho' else 'iJ' }}</span><div><h2>{{ nome }}</h2><p>Portal de vagas</p></div></div>
+          <div class="connection-state" role="status"><span class="badge {{ 'neutral' if sessoes[portal] else 'warn' }}" data-estado>{{ 'Sessão salva' if sessoes[portal] else 'Sem sessão salva' }}</span><p data-mensagem>{{ 'Verifique se a sessão ainda está ativa.' if sessoes[portal] else 'Use o assistente de login para salvar a conexão.' }}</p></div>
+          <div class="connection-actions">
+          <form class="connection-form" action="{{ url_for('testar_conexao', portal=portal) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="button primary" type="submit">Verificar conexão</button>
+          </form>
+          <form action="{{ url_for('acao_login', portal=portal) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="button secondary-button" name="comando" value="iniciar">{{ 'Renovar sessão' if sessoes[portal] else 'Entrar no ' ~ nome }}</button>
+          </form>
+          <a class="button secondary-button" href="{{ links_login[portal] }}" target="_blank" rel="noopener noreferrer">Abrir no meu navegador</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% else %}
+      <div class="metrics" aria-label="Totais de vagas">
+        {% for nome, rotulo, cor in [('coletadas', 'Coletadas', 'teal'), ('revisao', 'Em revisão', 'amber'), ('recusadas', 'Recusadas', 'red'), ('enviadas', 'Candidaturas registradas', 'green')] %}
+        <div class="metric panel"><span class="metric-icon {{ cor }}">{{ icone(nome) }}</span><div><span>{{ rotulo }}</span><strong>{{ '{:,}'.format(totais[nome]).replace(',', '.') }}</strong></div></div>
+        {% endfor %}
+      </div>
+
+      <section class="panel vacancy-panel" aria-labelledby="vagas-heading">
+        <div class="table-head"><div><h2 id="vagas-heading">{{ titulo }}</h2><p>{{ total }} {{ 'vaga encontrada' if total == 1 else 'vagas encontradas' }}</p></div>
+          <form class="filters" method="get"><label class="search">{{ icone('busca', 17) }}<input name="q" value="{{ busca }}" placeholder="Buscar vaga ou empresa" aria-label="Buscar vaga ou empresa"></label>
+            <select name="portal" aria-label="Filtrar por portal"><option value="">Todos os portais</option>{% for portal, nome in portais.items() %}<option value="{{ portal }}" {% if filtro_portal == portal %}selected{% endif %}>{{ nome }}</option>{% endfor %}</select>
+            {% if motivos %}<select name="motivo" aria-label="Filtrar por motivo"><option value="">Todos os motivos</option>{% for motivo in motivos %}<option value="{{ motivo }}" {% if filtro_motivo == motivo %}selected{% endif %}>{{ rotulos_motivo[motivo] }}</option>{% endfor %}</select>{% endif %}
+            <button class="button secondary-button" type="submit">Filtrar</button>
+          </form>
+        </div>
+        {% if vagas %}
+        <div class="table-scroll"><table><thead><tr><th>Vaga</th><th>Portal</th><th>{{ 'Motivo' if secao in ('revisao', 'recusadas') else 'Status' }}</th><th>Aderência</th><th class="align-right">Ações</th></tr></thead><tbody>
+          {% for vaga in vagas %}
+          <tr>
+            <td><strong class="job-title">{{ vaga.titulo }}</strong><small class="company">{{ vaga.empresa or 'Empresa não informada' }} <span>·</span> #{{ vaga.id }}</small></td>
+            <td><span class="portal-label"><span class="portal-mark small {{ vaga.portal }}">{{ 'C' if vaga.portal == 'catho' else 'iJ' }}</span>{{ portais.get(vaga.portal, vaga.portal) }}</span></td>
+            <td><button class="badge {{ 'warn' if vaga.status == 'revisao_pendente' else 'danger' if vaga.status in ('recusada', 'descartada') else 'good' if vaga.status in ('aprovada', 'candidatada', 'ja_inscrita') else 'neutral' }}" type="button" data-vaga="{{ vaga.id }}">{{ selo_vaga(vaga) }}</button></td>
+            <td>{% if vaga.score_aderencia is not none %}<span class="score">{{ vaga.score_aderencia }} <small>/ 10</small></span>{% else %}<span class="muted">&mdash;</span>{% endif %}</td>
+            <td class="align-right"><button type="button" class="text-button" data-vaga="{{ vaga.id }}">{{ 'Revisar' if vaga.status == 'revisao_pendente' else 'Detalhes' }}</button></td>
+          </tr>
+          {% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="empty">{{ icone(secao, 32) }}<strong>Nenhuma vaga encontrada</strong><p>{{ 'Tente outros filtros.' if busca or filtro_portal or filtro_motivo else 'Os registros vão aparecer aqui conforme a automação avançar.' }}</p></div>{% endif %}
+        <footer class="table-footer"><span>{% if total %}{{ (pagina - 1) * por_pagina + 1 }}–{{ [pagina * por_pagina, total]|min }} de {{ total }}{% else %}0 resultados{% endif %}</span>
+          <nav aria-label="Paginação">
+          {% if pagina > 1 %}<a class="button secondary-button" href="{{ url_for('painel', secao=secao, q=busca, portal=filtro_portal, motivo=filtro_motivo, p=pagina-1) }}">Anterior</a>{% endif %}
+          {% if pagina * por_pagina < total %}<a class="button secondary-button" href="{{ url_for('painel', secao=secao, q=busca, portal=filtro_portal, motivo=filtro_motivo, p=pagina+1) }}">Próxima</a>{% endif %}
+          </nav>
+        </footer>
+      </section>
+      {% endif %}
+    </div>
+    <footer class="marca-rodape">Job Hunter <span>Desenvolvido pela <a href="https://elevustech.com.br/" target="_blank" rel="noopener noreferrer">Elevus Tech</a></span></footer>
+  </main>
+  <dialog id="vaga-dialog" aria-labelledby="vaga-titulo" data-secao="{{ secao }}" data-abertura="{{ request.args.get('vaga', '') }}" data-detalhes="{{ url_for('detalhes', vaga_id=0) }}"><div id="detalhes-vaga"></div></dialog>
+</body>
+</html>

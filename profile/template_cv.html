@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { size: A4; margin: 14mm 16mm; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #1f2937;
+            line-height: 1.45;
+            font-size: 10pt;
+            margin: 0;
+        }
+        header {
+            border-bottom: 2px solid #0f172a;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        h1 {
+            margin: 0 0 4px 0;
+            font-size: 18pt;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .subtitulo {
+            font-size: 10.5pt;
+            font-weight: 600;
+            color: #2563eb;
+            margin-bottom: 6px;
+        }
+        .contato {
+            font-size: 9pt;
+            color: #4b5563;
+        }
+        .contato a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+        h2 {
+            font-size: 11pt;
+            color: #0f172a;
+            text-transform: uppercase;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 3px;
+            margin: 14px 0 8px 0;
+        }
+        .resumo {
+            margin: 0 0 10px 0;
+            text-align: justify;
+        }
+        .item {
+            margin-bottom: 10px;
+        }
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            color: #111827;
+        }
+        .item-sub {
+            font-size: 9pt;
+            color: #4b5563;
+            margin-bottom: 4px;
+        }
+        ul {
+            margin: 4px 0 0 18px;
+            padding: 0;
+        }
+        li {
+            margin-bottom: 3px;
+        }
+        .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .skill-tag {
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 8.5pt;
+            font-weight: 600;
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>{{ nome }}</h1>
+        <div class="subtitulo">{{ titulo_alvo }}</div>
+        <div class="contato">
+            {{ [localizacao, email, telefone] | select | join(' | ') }}<br>
+            {% if portfolio %}Portfólio: <a href="{{ portfolio }}">{{ portfolio }}</a>{% endif %}
+            {% if linkedin %}{% if portfolio %} | {% endif %}LinkedIn: <a href="{{ linkedin }}">{{ linkedin }}</a>{% endif %}
+        </div>
+    </header>
+
+    <section>
+        <h2>Resumo Profissional</h2>
+        <p class="resumo">{{ resumo_adaptado }}</p>
+    </section>
+
+    <section>
+        <h2>Competências Técnicas</h2>
+        <div class="skills-grid">
+            {% for skill in skills_destaque %}
+            <span class="skill-tag">{{ skill }}</span>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section>
+        <h2>Experiência Profissional</h2>
+        {% for exp in experiencias %}
+        <div class="item">
+            <div class="item-header">
+                <span>{{ exp.cargo }} — {{ exp.empresa }}</span>
+                <span>{{ exp.periodo }}</span>
+            </div>
+            <ul>
+                {% for ponto in exp.destaques %}
+                <li>{{ ponto }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </section>
+
+    <section>
+        <h2>Projetos Relevantes em Produção</h2>
+        {% for proj in projetos %}
+        <div class="item">
+            <div class="item-header">
+                <span>{{ proj.nome }}</span>
+                <span style="font-weight: 400; font-size: 8.5pt; color: #4b5563;">{{ proj.stack | join(', ') }}</span>
+            </div>
+            <div style="margin-top: 2px;">{{ proj.descricao }}</div>
+        </div>
+        {% endfor %}
+    </section>
+
+    <section>
+        <h2>Idiomas</h2>
+        <div>
+            {% for idm in idiomas %}
+            <strong>{{ idm.idioma }}:</strong> {{ idm.nivel }}{% if not loop.last %} &nbsp;|&nbsp; {% endif %}
+            {% endfor %}
+        </div>
+    </section>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<div class="fluxo-grade">
+  <section class="panel fluxo-painel">
+    <h2>Palavras-chave</h2>
+    <form action="{{ url_for('alterar_preferencias', opcao='palavras') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Termos de busca <textarea name="palavras" rows="8" required>{{ palavras|join('\n') }}</textarea></label>
+      <p>Separe os termos por linha ou por vírgula. Exemplo: suporte técnico, estágio em TI.</p>
+      <button class="button primary">Salvar palavras-chave</button>
+    </form>
+  </section>
+  <section class="panel fluxo-painel">
+    <h2>Gemini <span class="badge {{ 'good' if gemini_conectado else 'neutral' }}">{{ 'Chave configurada' if gemini_conectado else 'Opcional' }}</span></h2>
+    <p>Importe seu currículo PDF ou escolha o Gemini para triagem e formulários ao iniciar uma busca.</p>
+    <ol><li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Chaves de API no Google AI Studio</a> e entre com sua conta.</li><li>Crie uma chave e escolha o projeto do Google.</li><li>Copie a chave, cole abaixo e teste a conexão.</li></ol>
+    <form action="{{ url_for('alterar_preferencias', opcao='gemini') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Chave da API <input name="chave" type="password" autocomplete="off" maxlength="512" {{ 'required' if not gemini_conectado }}></label>
+      {% if gemini_conectado %}<p>Deixe o campo vazio para testar a chave salva.</p>{% endif %}
+      <button class="button primary">Testar e conectar</button>
+      {% if gemini_conectado %}<button class="button secondary-button" formaction="{{ url_for('alterar_preferencias', opcao='desconectar') }}" formnovalidate>Desconectar</button>{% endif %}
+    </form>
+    {% if gemini_conectado %}
+    <form id="config-gemini-modelo" data-catalogo="{{ url_for('catalogo_gemini') }}"
+          action="{{ url_for('alterar_preferencias', opcao='modelo-gemini') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Modelo Gemini
+        <select name="modelo" required>
+          <option value="{{ modelo_gemini }}" selected>{{ modelo_gemini }} · Em uso</option>
+        </select>
+      </label>
+      <p>O modelo escolhido vale para importação de PDF, triagem e formulários.</p>
+      <p data-gemini-catalogo role="status"></p>
+      <button class="button primary" type="submit">Testar e usar modelo</button>
+      <button class="button secondary-button" type="button" data-atualizar-gemini hidden>Atualizar lista</button>
+    </form>
+    {% endif %}
+  </section>
+  <section class="panel fluxo-painel" id="config-ollama" data-url="{{ url_for('progresso_ollama') }}">
+    <h2>Ollama local</h2>
+    <form action="{{ url_for('alterar_preferencias', opcao='ollama') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Modelo para triagem e formulários
+        <select name="modelo" required>
+          {% if modelo_ollama not in modelos_ollama %}<option value="" selected>Em uso: {{ modelo_ollama }} (configuração existente)</option>{% endif %}
+          {% for nome, modelo in modelos_ollama.items() %}
+          <option value="{{ nome }}" {{ 'selected' if nome == modelo_ollama }}>{{ nome }} · {{ modelo.perfil }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <details class="ajuda-ollama">
+        <summary><span aria-hidden="true">?</span> Requisitos de hardware por modelo</summary>
+        <p>Estimativas para o contexto de 8.192 tokens usado pelo painel. A GPU é opcional. Sem GPU compatível, o Ollama usa RAM e CPU e tende a ser mais lento.</p>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Modelo</th><th>RAM mínima estimada</th><th>VRAM sugerida</th><th>Download</th></tr></thead>
+          <tbody>{% for nome, modelo in modelos_ollama.items() %}
+          <tr><th scope="row">{{ nome }}</th><td>{{ modelo.ram }}</td><td>{{ modelo.vram }}</td><td>{{ modelo.download }}</td></tr>
+          {% endfor %}</tbody>
+        </table></div>
+        <p><a href="https://ollama.com/library/qwen3.5/tags" target="_blank" rel="noopener noreferrer">Catálogo oficial de modelos</a></p>
+      </details>
+      {% if ollama_portatil %}
+      <p>Se o Ollama já estiver aberto, o painel o reutiliza. Caso contrário, a primeira preparação pode baixar o Ollama portátil (1,77 GB), além do modelo.</p>
+      {% else %}
+      <p>Mantenha o Ollama aberto no computador para baixar e usar o modelo. <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Baixar Ollama</a>.</p>
+      {% endif %}
+      <button class="button secondary-button" data-ollama-acao>Salvar modelo</button>
+      <button class="button primary" formaction="{{ url_for('alterar_preferencias', opcao='preparar-ollama') }}" data-ollama-acao>Preparar modelo</button>
+    </form>
+    <p data-ollama-mensagem role="status" aria-live="polite">Consultando o Ollama…</p>
+    <progress data-ollama-progresso max="100" aria-label="Progresso da preparação do Ollama" hidden></progress>
+  </section>
+</div>
