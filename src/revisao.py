@@ -50,6 +50,8 @@ def ler_previa(vaga_id: int, pasta: Path = PREVIEW_DIR) -> list[dict]:
                 campo["tipo"] = "arquivo"
             elif rotulo == "Sugestão" and separador:
                 campo["sugestao"] = valor
+            elif rotulo == "Continuação" and separador:
+                campo["sugestao"] += "\n" + valor
             elif rotulo == "Revisar" and separador:
                 campo["motivo"] = valor
             elif rotulo == "Preenchido no portal" and separador:

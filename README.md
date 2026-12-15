@@ -11,7 +11,7 @@ Painel local para buscar vagas na Catho e no InfoJobs, avaliar a aderência ao p
 
 O painel abre em `http://127.0.0.1:5051`. O pacote traz Python e Chromium. Para autorizar candidaturas pelo painel, marque **Autorizar envios aos portais** na execução. O envio de formulários exige a autorização adicional **Incluir envio de formulários**. Por padrão, a etapa de candidaturas gera prévias e processa até cinco vagas aprovadas.
 
-Na aba **Em revisão**, use **Editar** para ajustar as respostas antes de aprovar a vaga. Ao apagar uma resposta e salvar, o painel registra o campo em branco.
+Na aba **Em revisão**, use **Editar** para ajustar as respostas antes de aprovar a vaga. O painel preserva os parágrafos das sugestões e, ao apagar uma resposta e salvar, registra o campo em branco.
 
 ### Configurar a IA
 

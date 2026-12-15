@@ -796,7 +796,9 @@ def salvar_previa_respostas(
         if motivo:
             linhas.append(f"Revisar: {motivo}")
         elif acoes:
-            linhas.append(f"Sugestão: {' | '.join(acao.valor for acao in acoes)}")
+            sugestao = " | ".join(acao.valor for acao in acoes).split("\n")
+            linhas.append(f"Sugestão: {sugestao[0]}")
+            linhas.extend(f"Continuação: {linha}" for linha in sugestao[1:])
         elif not existentes:
             linhas.append("Revisar: nenhuma opção confirmada pelo perfil." if tipo else "Revisar: resposta sem confirmação no perfil.")
         linhas.append("")
