@@ -13,6 +13,10 @@ O painel abre em `http://127.0.0.1:5051`. O pacote traz Python e Chromium. Para 
 
 Na aba **Em revisão**, use **Editar** para ajustar as respostas antes de aprovar a vaga. O painel preserva os parágrafos das sugestões e, ao apagar uma resposta e salvar, registra o campo em branco.
 
+### Acesso ao InfoJobs
+
+Se o Google mostrar **Esse navegador ou app pode não ser seguro**, feche a janela do Google e entre com o e-mail e a senha do próprio InfoJobs na janela do Job Hunter. Se precisar definir uma senha, use a [recuperação oficial do InfoJobs](https://login.infojobs.com.br/Account/RememberPassword) com o e-mail da conta existente. Depois de entrar, clique em **Salvar sessão** no painel ou pressione Enter se estiver usando o assistente do terminal.
+
 ### Configurar a IA
 
 - **Ollama local.** Em **Configurações → Ollama local**, escolha o modelo e clique em **Preparar modelo**. Use **? Requisitos de hardware por modelo** para comparar as opções. O executável reutiliza o Ollama ativo ou baixa o runtime portátil e o modelo na primeira preparação. Esse passo exige internet e espaço em disco. O Docker usa o Ollama que está rodando no Windows.

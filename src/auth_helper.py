@@ -71,6 +71,9 @@ async def capturar_sessao(portal: str) -> None:
             print(f"[INFO] Acessando {PORTAIS[portal]}...")
             await page.goto(PORTAIS[portal], wait_until="domcontentloaded")
             print("\n[AÇÃO NECESSÁRIA] Realize o login manualmente na janela do navegador.")
+            if portal == "infojobs":
+                print("Se o Google bloquear esta janela, volte ao InfoJobs e entre com e-mail e senha do portal.")
+                print("Para definir uma senha, use 'Esqueceu sua senha?' com o e-mail da conta existente.")
             print("Após concluir a autenticação e visualizar seu painel, pressione ENTER neste terminal.")
             await asyncio.to_thread(input)
             estado, mensagem = await verificar_autenticacao(contexto, portal)

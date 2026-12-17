@@ -60,7 +60,11 @@
       {% if portal_login %}
       <section class="panel fluxo-painel" id="login-portal" data-url="{{ url_for('andamento_login', portal=portal_login) }}">
         <p>Faça o login na página do portal. Depois, volte aqui e clique em <strong>Salvar sessão</strong>.</p>
+        {% if portal_login == 'infojobs' %}
+        <p>Se o Google bloquear esta janela, volte ao InfoJobs e entre com e-mail e senha do portal. Para definir uma senha, use <strong>Esqueceu sua senha?</strong> com o e-mail da conta existente.</p>
+        {% else %}
         <p>Se o portal oferecer <strong>Entrar com Google</strong>, escolha a conta na janela de login. Para ver as contas do seu navegador pessoal, <a href="{{ links_login[portal_login] }}" target="_blank" rel="noopener noreferrer">abra o portal no seu navegador</a>. A sessão para automação é salva pela janela de login do painel.</p>
+        {% endif %}
         <p data-login-mensagem role="status" aria-live="polite">Consultando o navegador…</p>
         <form action="{{ url_for('acao_login', portal=portal_login) }}" method="post">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
