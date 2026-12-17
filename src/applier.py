@@ -986,7 +986,10 @@ def selecionar_vagas_aprovadas(limite_execucao: int | None):
         ).fetchall()
 
 
-async def processar_candidaturas_aprovadas(limite_execucao: int | None = 5, *, progresso=None, enviar: bool | None = None, formularios: bool = False, provedor: str | None = None) -> None:
+LIMITE_CANDIDATURAS_PADRAO = 5
+
+
+async def processar_candidaturas_aprovadas(limite_execucao: int | None = LIMITE_CANDIDATURAS_PADRAO, *, progresso=None, enviar: bool | None = None, formularios: bool = False, provedor: str | None = None) -> None:
     """Processa vagas com status 'aprovada' respeitando a trava AUTO_SUBMIT."""
     config = dotenv_values(BASE_DIR / ".env", interpolate=False)
     auto_submit = (config.get("AUTO_SUBMIT", os.getenv("AUTO_SUBMIT")) or "").strip().lower() == "true"

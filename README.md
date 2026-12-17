@@ -13,6 +13,8 @@ O painel abre em `http://127.0.0.1:5051`. O pacote traz Python e Chromium. Para 
 
 Na aba **Em revisão**, use **Editar** para ajustar as respostas antes de aprovar a vaga. O painel preserva os parágrafos das sugestões e, ao apagar uma resposta e salvar, registra o campo em branco.
 
+Para processar mais de cinco vagas em uma execução, marque **Processar candidaturas aprovadas** e **Processar toda a fila de vagas aprovadas** na aba **Busca**.
+
 ### Acesso ao InfoJobs
 
 Se o Google mostrar **Esse navegador ou app pode não ser seguro**, feche a janela do Google e entre com o e-mail e a senha do próprio InfoJobs na janela do Job Hunter. Se precisar definir uma senha, use a [recuperação oficial do InfoJobs](https://login.infojobs.com.br/Account/RememberPassword) com o e-mail da conta existente. Depois de entrar, clique em **Salvar sessão** no painel ou pressione Enter se estiver usando o assistente do terminal.

@@ -304,7 +304,10 @@ def iniciar_busca():
         flash("Conecte o Gemini em Configurações antes de iniciar.", "erro")
     else:
         try:
-            if not iniciar_execucao(etapas, enviar=enviar, formularios=request.form.get("formularios") == "sim", provedor=provedor):
+            if not iniciar_execucao(
+                etapas, enviar=enviar, formularios=request.form.get("formularios") == "sim", provedor=provedor,
+                todas="aplicar" in etapas and request.form.get("todas") == "sim",
+            ):
                 flash("Já existe uma busca em andamento.", "erro")
             else:
                 flash("Busca iniciada. Acompanhe as etapas em Progresso.")

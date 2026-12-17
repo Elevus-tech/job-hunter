@@ -2,7 +2,7 @@ import asyncio
 from contextlib import ExitStack, contextmanager
 from threading import Lock, Thread
 
-from applier import processar_candidaturas_aprovadas
+from applier import LIMITE_CANDIDATURAS_PADRAO, processar_candidaturas_aprovadas
 from collector import executar_coleta
 from configuracao import palavras_chave
 from database import BASE_DIR
@@ -37,7 +37,7 @@ def progresso_atual() -> dict:
         return {"rodando": _estado["rodando"], "etapas": {k: v.copy() for k, v in _estado["etapas"].items()}}
 
 
-def iniciar_execucao(etapas: list[str], *, enviar: bool, formularios: bool, provedor: str = "ollama") -> bool:
+def iniciar_execucao(etapas: list[str], *, enviar: bool, formularios: bool, provedor: str = "ollama", todas: bool = False) -> bool:
     with _mutex:
         if _estado["rodando"]:
             return False
@@ -47,7 +47,7 @@ def iniciar_execucao(etapas: list[str], *, enviar: bool, formularios: bool, prov
             _estado.update(rodando=True, etapas={etapa: {"status": "Na fila", "percentual": 0} for etapa in etapas})
             posse = reserva.pop_all()
             try:
-                Thread(target=_executar, args=(etapas, enviar, formularios, provedor, posse), daemon=True).start()
+                Thread(target=_executar, args=(etapas, enviar, formularios, provedor, posse, todas), daemon=True).start()
             except RuntimeError:
                 _estado.update(anterior)
                 posse.close()
@@ -55,7 +55,7 @@ def iniciar_execucao(etapas: list[str], *, enviar: bool, formularios: bool, prov
         return True
 
 
-def _executar(etapas: list[str], enviar: bool, formularios: bool, provedor: str, reserva: ExitStack) -> None:
+def _executar(etapas: list[str], enviar: bool, formularios: bool, provedor: str, reserva: ExitStack, todas: bool) -> None:
     async def rodar():
         for etapa in etapas:
             def registrar(concluidas, total):
@@ -72,7 +72,10 @@ def _executar(etapas: list[str], enviar: bool, formularios: bool, provedor: str,
             elif etapa == "triar":
                 await processar_triagem_pendentes(progresso=registrar, provedor=provedor)
             else:
-                await processar_candidaturas_aprovadas(progresso=registrar, enviar=enviar, formularios=formularios, provedor=provedor)
+                await processar_candidaturas_aprovadas(
+                    limite_execucao=None if todas else LIMITE_CANDIDATURAS_PADRAO,
+                    progresso=registrar, enviar=enviar, formularios=formularios, provedor=provedor,
+                )
             with _mutex:
                 _estado["etapas"][etapa].update(status="Concluída", percentual=100)
 
