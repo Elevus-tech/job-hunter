@@ -82,6 +82,11 @@ def status_login(portal, dono):
         return {campo: _login[campo] for campo in ("estado", "mensagem", "url")}
 
 
+def portal_login_ativo():
+    with _mutex:
+        return _login.get("portal") if _login.get("estado") in _EM_ANDAMENTO else None
+
+
 def iniciar_login(portal, dono):
     with _mutex:
         if _login.get("estado") in _EM_ANDAMENTO:

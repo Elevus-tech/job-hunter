@@ -91,7 +91,10 @@ if (progressoBusca) {
       setTimeout(atualizarProgresso, 1500);
     }
   }
-  iniciar.closest("form").addEventListener("submit", () => { iniciar.disabled = true; });
+  iniciar.closest("form").addEventListener("submit", () => {
+    iniciar.disabled = true;
+    iniciar.textContent = "Iniciando busca…";
+  });
   atualizarProgresso();
 }
 

@@ -14,9 +14,9 @@ from curriculo import (CAMPOS_PESSOAIS, LIMITE_PDF, Curriculo, Experiencia,
                        curriculo_editavel, importar_pdf, perfil_existente, salvar_curriculo)
 from curriculos_gerados import listar_curriculos, localizar_curriculo
 from database import get_connection, init_db, registrar_motivo
-from execucao import ETAPAS, iniciar_execucao, progresso_atual
+from execucao import ETAPAS, ExecucaoOcupada, iniciar_execucao, progresso_atual
 from gemini import listar_modelos_gemini, modelo_gemini, salvar_modelo_gemini, testar_modelo_gemini
-from login_painel import comandar_login, iniciar_login, status_login
+from login_painel import comandar_login, iniciar_login, portal_login_ativo, status_login
 from ollama_local import MODELOS, modelo_ollama, preparar_modelo, salvar_modelo_ollama, status_ollama
 from ollama_portatil import suporta_portatil
 from revisao import PREVIEW_DIR, assinatura_previa, ler_previa
@@ -302,8 +302,21 @@ def iniciar_busca():
         flash("Salve seu currículo antes de triar vagas ou enviar candidaturas.", "erro")
     elif provedor == "gemini" and (enviar or "triar" in etapas) and not chave_gemini():
         flash("Conecte o Gemini em Configurações antes de iniciar.", "erro")
-    elif not iniciar_execucao(etapas, enviar=enviar, formularios=request.form.get("formularios") == "sim", provedor=provedor):
-        flash("Já existe uma busca em andamento.", "erro")
+    else:
+        try:
+            if not iniciar_execucao(etapas, enviar=enviar, formularios=request.form.get("formularios") == "sim", provedor=provedor):
+                flash("Já existe uma busca em andamento.", "erro")
+            else:
+                flash("Busca iniciada. Acompanhe as etapas em Progresso.")
+        except ExecucaoOcupada:
+            portal = portal_login_ativo()
+            if portal:
+                flash(f"O login do {PORTAIS[portal]} está em andamento. Conclua ou cancele o login em Conexões e inicie a busca novamente.", "erro")
+                return redirect(url_for("acompanhar_login", portal=portal), code=303)
+            flash("O Job Hunter já está ocupado. Aguarde a execução no painel ou terminal antes de iniciar outra busca.", "erro")
+        except (OSError, RuntimeError):
+            app.logger.exception("Falha ao iniciar a busca")
+            flash("Não foi possível iniciar a busca. Confira o acesso à pasta de dados e os logs do painel.", "erro")
     return redirect(url_for("painel", secao="busca"), code=303)
 
 

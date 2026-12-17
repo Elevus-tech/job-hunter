@@ -1,5 +1,5 @@
 import asyncio
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from threading import Lock, Thread
 
 from applier import processar_candidaturas_aprovadas
@@ -14,6 +14,10 @@ _mutex = Lock()
 _estado = {"rodando": False, "etapas": {}}
 
 
+class ExecucaoOcupada(RuntimeError):
+    pass
+
+
 @contextmanager
 def reservar_execucao():
     trava = BASE_DIR / "data" / "execucao.lock"
@@ -21,7 +25,7 @@ def reservar_execucao():
     try:
         trava.mkdir()
     except FileExistsError:
-        raise RuntimeError("Já existe uma execução do Job Hunter em andamento.") from None
+        raise ExecucaoOcupada("Já existe uma execução do Job Hunter em andamento.") from None
     try:
         yield
     finally:
@@ -37,12 +41,21 @@ def iniciar_execucao(etapas: list[str], *, enviar: bool, formularios: bool, prov
     with _mutex:
         if _estado["rodando"]:
             return False
-        _estado.update(rodando=True, etapas={etapa: {"status": "Na fila", "percentual": 0} for etapa in etapas})
-        Thread(target=_executar, args=(etapas, enviar, formularios, provedor), daemon=True).start()
+        with ExitStack() as reserva:
+            reserva.enter_context(reservar_execucao())
+            anterior = _estado.copy()
+            _estado.update(rodando=True, etapas={etapa: {"status": "Na fila", "percentual": 0} for etapa in etapas})
+            posse = reserva.pop_all()
+            try:
+                Thread(target=_executar, args=(etapas, enviar, formularios, provedor, posse), daemon=True).start()
+            except RuntimeError:
+                _estado.update(anterior)
+                posse.close()
+                raise
         return True
 
 
-def _executar(etapas: list[str], enviar: bool, formularios: bool, provedor: str) -> None:
+def _executar(etapas: list[str], enviar: bool, formularios: bool, provedor: str, reserva: ExitStack) -> None:
     async def rodar():
         for etapa in etapas:
             def registrar(concluidas, total):
@@ -64,7 +77,7 @@ def _executar(etapas: list[str], enviar: bool, formularios: bool, provedor: str)
                 _estado["etapas"][etapa].update(status="Concluída", percentual=100)
 
     try:
-        with reservar_execucao():
+        with reserva:
             asyncio.run(rodar())
     except Exception as erro:
         mensagem = str(erro) if type(erro) is RuntimeError else "Falha na execução. Confira o perfil, os portais e os logs do painel."

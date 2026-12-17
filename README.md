@@ -76,4 +76,6 @@ O executável usa `%LOCALAPPDATA%\Elevus Tech\Job Hunter`. O Docker e o terminal
 
 Se um encerramento brusco deixar `data/jobs.lock` ou `data/execucao.lock`, confirme que o painel, o login e a automação estão parados antes de remover a pasta de trava vazia. Depois, abra o painel novamente.
 
+Enquanto uma janela de login do painel estiver aberta, conclua ou cancele o login em **Conexões** antes de iniciar a busca. O painel exibe um aviso quando outra operação está em andamento.
+
 Desenvolvido pela [Elevus Tech](https://elevustech.com.br/).
