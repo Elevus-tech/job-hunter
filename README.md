@@ -13,6 +13,8 @@ O painel abre em `http://127.0.0.1:5051`. O pacote traz Python e Chromium. Para 
 
 Na aba **Em revisão**, use **Editar** para ajustar as respostas antes de aprovar a vaga. O painel preserva os parágrafos das sugestões e, ao apagar uma resposta e salvar, registra o campo em branco.
 
+Quando o portal mostra que você já se candidatou à vaga, o painel registra a inscrição anterior e encerra a tentativa. Questionários pendentes continuam em **Em revisão**.
+
 Para processar mais de cinco vagas em uma execução, marque **Processar candidaturas aprovadas** e **Processar toda a fila de vagas aprovadas** na aba **Busca**.
 
 ### Acesso ao InfoJobs

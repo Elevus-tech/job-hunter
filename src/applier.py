@@ -93,7 +93,7 @@ TEXTOS_CANDIDATURA_CONFIRMADA = {
     ),
 }
 TEXTOS_INSCRICAO_ANTERIOR = {
-    portal: re.compile(r"^\s*Voc[eê] j[aá] se candidatou (?:a (?:esta|essa) vaga|[àa] vaga(?:\s+\S.{0,250})?)\s*[!.]?\s*[×✕]?\s*$", re.I)
+    portal: re.compile(r"^\s*Voc[eê] j[aá] se candidatou (?:[aà]\s+(?:esta|essa) vaga|[àa] vaga(?:\s+\S.{0,250})?)\s*[!.]?\s*[×✕]?\s*$", re.I)
     for portal in ("catho", "infojobs")
 }
 TEMPO_CONFIRMACAO_MS = 12_000
